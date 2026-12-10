@@ -263,6 +263,22 @@ h1 .ouro{background:linear-gradient(100deg,#d9bd84 0%,#f3e3b8 42%,#c6a15b 70%,#e
   .acoes{gap:10px}
   .btn{min-height:48px}
 }
+
+/* ===== HOME no celular: foto em cima (sala visível), texto embaixo ===== */
+@media (max-width:900px){
+  .hero{background:#1c1410}
+  .palco{bottom:auto;height:58svh;height:58vh;min-height:300px}
+  @supports (height:1svh){ .palco{height:58svh} }
+  .palco .poster{object-position:50% 50%}
+  .veu{background:
+    linear-gradient(180deg,rgba(22,14,10,.55) 0%,rgba(22,14,10,0) 16%),
+    linear-gradient(180deg,rgba(28,20,16,0) 0%,rgba(28,20,16,0) 44%,rgba(28,20,16,.85) 58%,#1c1410 66%)}
+  .apresentacao{bottom:calc(26px + env(safe-area-inset-bottom))}
+  .apresentacao h1{font-size:clamp(32px,9vw,44px)}
+  .apresentacao .texto{margin:12px 0 20px;font-size:15px}
+  .apresentacao .sobrelinha{margin-bottom:12px}
+}
+@media (max-width:900px) and (max-height:760px){ .apresentacao .texto{display:none} .palco{height:54svh} }
 </style>
 </head>
 <body>
@@ -458,10 +474,10 @@ var cv=$("cena"), palco=$("palco"), poster=$("poster"), gl=null, ok=false, U={},
 var VS="attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
 var FS=[
 "precision highp float;varying vec2 u;",
-"uniform sampler2D t,d;uniform vec2 m,cv,px,f;uniform float tm,a,p,k,pn;",
+"uniform sampler2D t,d;uniform vec2 m,cv,px,f;uniform float tm,a,p,k,pn,bz;",
 "void main(){",
 "  vec2 uu=vec2(u.x,1.-u.y);",
-"  vec2 c=(uu-.5)*cv*.9+.5;",
+"  vec2 c=(uu-.5)*cv*bz+.5;",
 "  float d0=texture2D(d,c).r; float z=d0-.45;",
 "  float s=1.+p*(.145+k*(1.-d0));",                                  /* o que está perto cresce mais que o fundo */
 "  vec2 c2=f+(c-f-(vec2(.5)-f)*p)/s;",                               /* caminha em direção ao ponto focal */
@@ -504,9 +520,10 @@ function criarTextura(fonte,unidade,mip){
 function tamanho(){
   if(!gl) return;
   var dpr=Math.min(devicePixelRatio||1,mobile?2:2);
-  var w=hero.clientWidth,h=hero.clientHeight; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  var w=palco.clientWidth,h=palco.clientHeight; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
   gl.viewport(0,0,cv.width,cv.height);
   var ia=imgW/imgH, ca=w/h; gl.uniform2f(U.cv, ca>ia?1:ca/ia, ca>ia?ia/ca:1);
+  gl.uniform1f(U.bz, mobile?.97:.9);
 }
 function iniciarGL(){
   if(reduce) return false;
@@ -517,7 +534,7 @@ function iniciarGL(){
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
     var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
     var l=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-    ["t","d","m","cv","px","f","tm","a","p","k","pn"].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
+    ["t","d","m","cv","px","f","tm","a","p","k","pn","bz"].forEach(function(n){U[n]=gl.getUniformLocation(pr,n);});
   }catch(e){ console.warn("[Viva]",e); gl=null; return false; }
   return true;
 }
