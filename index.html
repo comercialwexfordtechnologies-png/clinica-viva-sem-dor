@@ -617,6 +617,15 @@ document.querySelectorAll('[data-ir="clinica"]').forEach(function(a){ a.addEvent
   document.getElementById("avProx").addEventListener("click",function(){ir(atual+1);});
   trilha.addEventListener("keydown",function(e){ if(e.key==="ArrowRight"){e.preventDefault();ir(atual+1);} if(e.key==="ArrowLeft"){e.preventDefault();ir(atual-1);} });
   marcar();
+  /* passa sozinho a cada 3 s; pausa com mouse/toque/foco, fora da tela ou com movimento reduzido */
+  if(!reduce){
+    var pausa=false, visivel=false, car=trilha.parentNode;
+    ["mouseenter","focusin","touchstart"].forEach(function(ev){ car.addEventListener(ev,function(){pausa=true;},{passive:true}); });
+    ["mouseleave","focusout"].forEach(function(ev){ car.addEventListener(ev,function(){pausa=false;}); });
+    car.addEventListener("touchend",function(){ setTimeout(function(){pausa=false;},4000); },{passive:true});
+    if("IntersectionObserver" in window) new IntersectionObserver(function(e){visivel=e[0].isIntersecting;},{threshold:.3}).observe(car); else visivel=true;
+    setInterval(function(){ if(pausa||!visivel||document.hidden) return; ir(atual>=cartoes.length-1?0:atual+1); },3000);
+  }
 })();
 </script>
 </body>
